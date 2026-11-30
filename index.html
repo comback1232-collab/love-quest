@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d16">
+<title>LOVE QUEST</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#100d16;--panel:#1b1622;--panel2:#241c2c;--red:#e93662;--gold:#e8bd76;--text:#fff;--muted:#b9adbf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0}
+header{position:sticky;top:0;z-index:5;background:#100d16ed;border-bottom:1px solid #ffffff14;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+.small{font-size:12px;color:var(--muted)}
+main{max-width:760px;margin:auto;padding:16px 14px 100px}
+.panel{background:var(--panel);border:1px solid #ffffff12;border-radius:18px;padding:16px;margin-bottom:15px}
+h2{font-size:19px;margin:0 0 12px;color:var(--gold)}
+h3{font-size:16px;margin:0 0 8px}
+p{line-height:1.8}
+input,textarea{width:100%;background:#100d16;border:1px solid #ffffff20;border-radius:12px;padding:13px;color:white;margin:6px 0 12px;outline:none}
+textarea{min-height:85px;resize:vertical}
+.btn{background:linear-gradient(120deg,#e93662,#a91e48);color:white;padding:12px 17px;border-radius:12px;font-weight:700}
+.btn.secondary{background:var(--panel2);border:1px solid #ffffff20}
+.btn.gold{background:linear-gradient(120deg,#e8bd76,#b98742);color:#20150d}
+.btn.danger{background:#572033}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#17121eee;border-top:1px solid #ffffff18;display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--muted);font-size:11px;padding:5px 3px;min-width:48px}
+nav button span{display:block;font-size:20px;margin-bottom:3px}
+nav button.active{color:var(--gold)}
+.story-list{display:flex;gap:13px;overflow-x:auto;padding:6px 0}
+.story{min-width:66px;text-align:center;font-size:11px;color:var(--muted)}
+.story-ring{width:59px;height:59px;border-radius:50%;padding:3px;margin:auto auto 5px;background:linear-gradient(45deg,#e93662,#e8bd76)}
+.story-ring img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--panel2);border:1px solid #ffffff12;border-radius:15px;padding:17px 10px;text-align:center;min-height:95px}
+.tile b{display:block;margin-top:7px}
+.post-media{width:100%;max-height:430px;object-fit:contain;border-radius:13px;background:#08070b;margin-top:10px}
+.post-head{display:flex;align-items:center;gap:9px}
+.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--panel2)}
+.post-actions{display:flex;gap:18px;margin-top:12px}
+.post-actions button{background:none;color:var(--text);padding:4px}
+#notice{position:fixed;top:70px;left:12px;right:12px;z-index:20;text-align:center;background:#34253b;padding:12px;border-radius:12px;display:none}
+footer{text-align:center;color:#887b91;font-size:10px;padding:20px 0}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <div class="logo">LOVE QUEST</div>
+  <div class="small">A WORLD OF CONNECTION</div>
+ </div>
+ <button class="btn secondary" id="logoutBtn" onclick="logout()" style="display:none">خروج</button>
+</header>
+<div id="notice"></div>
+
+<main>
+<section id="authScreen">
+ <div class="panel">
+  <h2>به دنیای LOVE QUEST خوش آمدی ❤️</h2>
+  <p class="muted">برای ورود یا ساخت حساب کاربری معلومات خود را وارد کن.</p>
+  <div id="signupFields">
+   <label>نام نمایشی</label>
+   <input id="displayName" placeholder="نامی که دیگران ببینند">
+  </div>
+  <label>ایمیل</label>
+  <input id="email" type="email" placeholder="example@email.com" autocomplete="email">
+  <label>رمز عبور</label>
+  <input id="password" type="password" placeholder="حداقل ۶ حرف" autocomplete="current-password">
+  <div class="row">
+   <button class="btn" onclick="signUp()">ساخت حساب</button>
+   <button class="btn secondary" onclick="signIn()">ورود</button>
+  </div>
+  <p class="muted">اگر تأیید ایمیل فعال باشد، پس از ثبت‌نام ایمیل خود را تأیید کن.</p>
+ </div>
+</section>
+
+<section id="appScreen" class="hidden">
+ <section id="homePage">
+  <div class="panel">
+   <h2>خانه | HOME</h2>
+   <h3 id="welcome">به LOVE QUEST خوش آمدی</h3>
+   <p class="muted">دوستی، خاطره، عشق، سرگرمی و چالش‌ها در یک دنیا.</p>
+  </div>
+  <div class="panel">
+   <h2>استوری‌ها</h2>
+   <div class="story-list" id="storiesList">
+    <div class="story" onclick="document.getElementById('storyFile').click()">
+     <div class="story-ring"><img src="https://placehold.co/100x100/241c2c/e8bd76?text=%2B"></div>
+     استوری من +
+    </div>
+   </div>
+   <input id="storyFile" type="file" accept="image/*,video/*" class="hidden" onchange="uploadStory(event)">
+  </div>
+  <div class="panel">
+   <h2>آخرین پست‌ها</h2>
+   <textarea id="postText" placeholder="چی در ذهن داری؟"></textarea>
+   <input id="postFile" type="file" accept="image/*,video/*">
+   <button class="btn" onclick="publishPost()">+ نشر پست یا ویدیو</button>
+  </div>
+  <div id="feed"><p class="muted">در حال بارگذاری پست‌ها...</p></div>
+ </section>
+
+ <section id="gamesPage" class="hidden">
+  <div class="panel">
+   <h2>QUEST ARENA | بازی‌ها 🎮</h2>
+   <p class="muted">بازی‌ها در مرحله اتصال و آماده‌سازی محتوای اصلی قرار دارند.</p>
+   <div class="grid">
+    <div class="tile">🎲<b>لودو</b><small class="muted">به‌زودی</small></div>
+    <div class="tile">🧠<b>Memory Match</b><small class="muted">به‌زودی</small></div>
+    <div class="tile">❓<b>عمومی Quiz</b><small class="muted">به‌زودی</small></div>
+    <div class="tile">✊<b>سنگ، کاغذ، قیچی</b><small class="muted">به‌زودی</small></div>
+    <div class="tile">🔤<b>Word Guess</b><small class="muted">به‌زودی</small></div>
+    <div class="tile">💬<b>حقیقت یا جرئت</b><small class="muted">به‌زودی</small></div>
+    <div class="tile">⭕<b>Tic Tac Toe</b><small class="muted">به‌زودی</small></div>
+    <div class="tile">✨<b>تست شخصیت</b><small class="muted">به‌زودی</small></div>
+    <div class="tile">🌟<b>چالش روزانه</b><small class="muted">به‌زودی</small></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="romancePage" class="hidden">
+  <div class="panel">
+   <h2>LOVE WORLD | دنیای رومانس ❤️</h2>
+   <div class="grid">
+    <div class="tile">💌<b>نامه‌های عاشقانه</b></div>
+    <div class="tile">🌹<b>سخنان احساسی</b></div>
+    <div class="tile">💞<b>چالش‌های دو نفره</b></div>
+    <div class="tile">🫶<b>لحظه‌های خاص</b></div>
+   </div>
+   <p class="muted">محتوا و بازی‌های تعاملی این بخش در مرحله بعد تکمیل می‌شوند.</p>
+  </div>
+ </section>
+
+ <section id="rewardsPage" class="hidden">
+  <div class="panel">
+   <h2>REWARDS | جوایز 🏆</h2>
+   <p>امتیازها، نشان‌ها، رتبه‌بندی و جوایز کاربران.</p>
+   <button class="btn" onclick="loadPoints()">مشاهده امتیازهای من</button>
+   <div id="pointsResult" class="muted"></div>
+   <div id="leaderboard"></div>
+  </div>
+ </section>
+
+ <section id="profilePage" class="hidden">
+  <div class="panel">
+   <h2>PROFILE | پروفایل 👤</h2>
+   <label>نام نمایشی</label>
+   <input id="profileName" placeholder="نام نمایشی">
+   <label>نام کاربری</label>
+   <input id="profileUsername" placeholder="username">
+   <label>معرفی کوتاه</label>
+   <textarea id="profileBio" placeholder="کمی درباره خودت..."></textarea>
+   <label>عکس پروفایل</label>
+   <input id="avatarFile" type="file" accept="image/*">
+   <button class="btn" onclick="saveProfile()">ذخیره پروفایل</button>
+   <p class="muted" id="profileStatus"></p>
+  </div>
+ </section>
+
+ <section id="messagesPage" class="hidden">
+  <div class="panel">
+   <h2>MESSAGES | پیام‌ها 💬</h2>
+   <p>زیرساخت پیام‌رسانی در دیتابیس آماده است؛ رابط چت و انتخاب دوستان هنوز باید تکمیل و آزمایش شود.</p>
+  </div>
+ </section>
+
+ <section id="storyPage" class="hidden">
+  <div class="panel">
+   <h2>STORY LAND | سرزمین استوری 🌈</h2>
+   <p>لحظه‌های کوتاه خود را با دوستان شریک بساز.</p>
+   <button class="btn" onclick="document.getElementById('storyFile').click()">افزودن استوری</button>
+  </div>
+ </section>
+
+ <section id="memoryPage" class="hidden">
+  <div class="panel">
+   <h2>MEMORY GARDEN | باغ خاطره 🌷</h2>
+   <p>جایی برای نگهداری خاطره‌ها و لحظه‌های ارزشمند.</p>
+  </div>
+ </section>
+
+ <section id="funPage" class="hidden">
+  <div class="panel">
+   <h2>FUN ZONE | منطقه سرگرمی 🎉</h2>
+   <p>سرگرمی‌ها و چالش‌های دوستانه به‌زودی اضافه می‌شوند.</p>
+  </div>
+ </section>
+
+ <section id="adultPage" class="hidden">
+  <div class="panel">
+   <h2>SECRET DESIRE | فضای مخصوص بزرگسالان 🔞</h2>
+   <div id="adultGate">
+    <p>این بخش فقط برای افراد ۱۸ سال به بالا است. ورود اختیاری است و هر زمان می‌توانی خارج شوی.</p>
+    <p class="muted">محتوا رمانتیک و صمیمی، غیرصریح و بر پایه رضایت و احترام خواهد بود.</p>
+    <button class="btn gold" onclick="enterAdult()">من ۱۸ سال یا بیشتر دارم و موافقم</button>
+   </div>
+   <div id="adultContent" class="hidden">
+    <p>خوش آمدی به فضای صمیمی و رمانتیک. ❤️</p>
+    <div class="tile">🌹 احترام، رضایت و مرزهای شخصی همیشه مهم‌اند.</div>
+    <p class="muted">محتوای این بخش غیرصریح است. هیچ‌کس مجبور به پاسخ‌دادن یا ادامه‌دادن نیست.</p>
+    <button class="btn danger" onclick="exitAdult()">خروج از بخش ۱۸+</button>
+   </div>
+  </div>
+ </section>
+</section>
+<footer>FOUNDER &amp; DIRECTOR — Ahmadi Sahib — LOVE QUEST</footer>
+</main>
+
+<nav id="bottomNav" class="hidden">
+ <button class="active" onclick="showPage('home')"><span>⌂</span>خانه</button>
+ <button onclick="showPage('games')"><span>🎮</span>بازی‌ها</button>
+ <button onclick="showPage('romance')"><span>❤️</span>رومانس</button>
+ <button onclick="showPage('rewards')"><span>🏆</span>جوایز</button>
+ <button onclick="showPage('profile')"><span>👤</span>پروفایل</button>
+ <button onclick="showPage('adult')"><span>🔞</span>۱۸+</button>
+</nav>
+
+<script>
+const SUPABASE_URL = 'https://asqzkdsgnhpobeqvgeau.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_y6EG7GOp07BYYJLshB1n0w_i40SB4ba';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let activePage = 'home';
+
+function notice(message){
+ const el=document.getElementById('notice');
+ el.textContent=message;el.style.display='block';
+ setTimeout(()=>el.style.display='none',3500);
+}
+function showApp(on){
+ document.getElementById('authScreen').classList.toggle('hidden',on);
+ document.getElementById('appScreen').classList.toggle('hidden',!on);
+ document.getElementById('bottomNav').classList.toggle('hidden',!on);
+ document.getElementById('logoutBtn').style.display=on?'block':'none';
+}
+async function signUp(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const name=document.getElementById('displayName').value.trim()||'New member';
+ if(!email||password.length<6){notice('ایمیل و رمز عبور حداقل ۶ حرفی را وارد کن.');return;}
+ const {data,error}=await db.auth.signUp({
+  email,password,options:{data:{display_name:name}}
+ });
+ if(error){notice(error.message);return;}
+ if(data.session){notice('حساب ساخته شد.');}
+ else{notice('حساب ساخته شد؛ ایمیل خود را برای تأیید بررسی کن.');}
+}
+async function signIn(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error)notice(error.message);
+}
+async function logout(){
+ await db.auth.signOut();
+ showApp(false);
+}
+async function loadProfile(){
+ const {data,error}=await db.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();
+ if(error){notice('بارگذاری پروفایل ناموفق بود.');return;}
+ currentProfile=data;
+ const name=data?.display_name||currentUser.user_metadata?.display_name||'عضو LOVE QUEST';
+ document.getElementById('welcome').textContent='خوش آمدی، '+name+' ❤️';
+ document.getElementById('profileName').value=data?.display_name||'';
+ document.getElementById('profileUsername').value=data?.username||'';
+ document.getElementById('profileBio').value=data?.bio||'';
+}
+async function saveProfile(){
+ const display_name=document.getElementById('profileName').value.trim();
+ const username=document.getElementById('profileUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+ const bio=document.getElementById('profileBio').value.trim();
+ if(!display_name){notice('نام نمایشی را وارد کن.');return;}
+ let avatar_url=currentProfile?.avatar_url||null;
+ const file=document.getElementById('avatarFile').files[0];
+ if(file){
+  const path=currentUser.id+'/avatar_'+Date.now()+'.'+file.name.split('.').pop();
+  const {error:upErr}=await db.storage.from('love-quest-social').upload(path,file,{upsert:true});
+  if(upErr){notice('بارگذاری عکس ناموفق بود: '+upErr.message);return;}
+  avatar_url=path;
+ }
+ const {error}=await db.from('profiles').update({display_name,username:username||null,bio,avatar_url}).eq('id',currentUser.id);
+ if(error){notice('ذخیره نشد: '+error.message);return;}
+ await loadProfile();
+ document.getElementById('profileStatus').textContent='پروفایل ذخیره شد.';
+}
+async function uploadFile(file,folder){
+ const ext=(file.name.split('.').pop()||'file').toLowerCase();
+ const path=currentUser.id+'/'+folder+'_'+Date.now()+'.'+ext;
+ const {error}=await db.storage.from('love-quest-social').upload(path,file);
+ if(error)throw error;
+ return path;
+}
+async function publishPost(){
+ const content=document.getElementById('postText').value.trim();
+ const file=document.getElementById('postFile').files[0];
+ if(!content&&!file){notice('متن یا عکس/ویدیو انتخاب کن.');return;}
+ let media_url=null,media_type=null;
+ try{
+  if(file){
+   if(file.size>50*1024*1024){notice('حجم فایل باید کمتر از ۵۰ مگابایت باشد.');return;}
+   media_url=await uploadFile(file,'post');
+   media_type=file.type.startsWith('video/')?'video':'image';
+  }
+  const {error}=await db.from('posts').insert({user_id:currentUser.id,content,media_url,media_type});
+  if(error)throw error;
+  document.getElementById('postText').value='';
+  document.getElementById('postFile').value='';
+  notice('پست نشر شد.');
+  loadFeed();
+ }catch(e){notice('خطا: '+e.message);}
+}
+async function uploadStory(event){
+ const file=event.target.files[0];if(!file)return;
+ try{
+  if(file.size>50*1024*1024){notice('حجم فایل باید کمتر از ۵۰ مگابایت باشد.');return;}
+  const path=await uploadFile(file,'story');
+  const type=file.type.startsWith('video/')?'video':'image';
+  const {error}=await db.from('stories').insert({user_id:currentUser.id,media_url:path,media_type:type});
+  if(error)throw error;
+  notice('استوری نشر شد.');
+  loadStories();
+ }catch(e){notice('خطا در استوری: '+e.message);}
+ event.target.value='';
+}
+async function signedMedia(path){
+ if(!path)return null;
+ const {data}=await db.storage.from('love-quest-social').createSignedUrl(path,1800);
+ return data?.signedUrl||null;
+}
+async function loadFeed(){
+ const feed=document.getElementById('feed');
+ const {data:posts,error}=await db.from('posts').select('*').order('created_at',{ascending:false}).limit(30);
+ if(error){feed.innerHTML='<div class="panel">بارگذاری پست‌ها ناموفق بود.</div>';return;}
+ if(!posts?.length){feed.innerHTML='<div class="panel muted">هنوز پستی نشر نشده است.</div>';return;}
+ feed.innerHTML='';
+ for(const post of posts){
+  const {data:profile}=await db.from('profiles').select('display_name,avatar_url').eq('id',post.user_id).maybeSingle();
+  const avatar=profile?.avatar_url?await signedMedia(profile.avatar_url):'';
+  const media=post.media_url?await signedMedia(post.media_url):null;
+  const {count}=await db.from('likes').select('*',{count:'exact',head:true}).eq('post_id',post.id);
+  const liked=!!(await db.from('likes').select('post_id').eq('post_id',post.id).eq('user_id',currentUser.id).maybeSingle()).data;
+  const card=document.createElement('article');card.className='panel';
+  const head=document.createElement('div');head.className='post-head';
+  const img=document.createElement('img');img.className='avatar';img.src=avatar||'https://placehold.co/80x80/241c2c/e8bd76?text=LQ';
+  const who=document.createElement('b');who.textContent=profile?.display_name||'عضو LOVE QUEST';
+  head.append(img,who);card.append(head);
+  if(post.content){const p=document.createElement('p');p.textContent=post.content;card.append(p);}
+  if(media){
+   const m=document.createElement(post.media_type==='video'?'video':'img');
+   m.className='post-media';m.src=media;
+   if(post.media_type==='video'){m.controls=true;m.playsInline=true;}
+   card.append(m);
+  }
+  const actions=document.createElement('div');actions.className='post-actions';
+  const like=document.createElement('button');like.textContent=(liked?'❤️':'🤍')+' '+(count||0);
+  like.onclick=()=>toggleLike(post.id,liked);
+  const comment=document.createElement('button');comment.textContent='💬 تبصره';
+  comment.onclick=()=>commentPost(post.id);
+  actions.append(like,comment);card.append(actions);
+  feed.append(card);
+ }
+}
+async function toggleLike(postId,liked){
+ if(liked){
+  const {error}=await db.from('likes').delete().eq('post_id',postId).eq('user_id',currentUser.id);
+  if(error)notice(error.message);
+ }else{
+  const {error}=await db.from('likes').insert({post_id:postId,user_id:currentUser.id});
+  if(error)notice(error.message);
+ }
+ loadFeed();
+}
+async function commentPost(postId){
+ const content=prompt('تبصره خود را بنویس:');
+ if(!content?.trim())return;
+ const {error}=await db.from('comments').insert({post_id:postId,user_id:currentUser.id,content:content.trim()});
+ if(error)notice('تبصره ثبت نشد: '+error.message);
+ else notice('تبصره ثبت شد.');
+}
+async function loadStories(){
+ const box=document.getElementById('storiesList');
+ box.innerHTML='';
+ const {data:stories,error}=await db.from('stories').select('*').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30);
+ if(error)return;
+ for(const story of stories||[]){
+  const {data:p}=await db.from('profiles').select('display_name').eq('id',story.user_id).maybeSingle();
+  const media=await signedMedia(story.media_url);
+  const item=document.createElement('div');item.className='story';
+  const ring=document.createElement('div');ring.className='story-ring';
+  const image=document.createElement('img');image.src='https://placehold.co/100x100/241c2c/e8bd76?text=❤️';
+  ring.append(image);
+  item.append(ring,document.createTextNode(p?.display_name||'عضو'));
+  item.onclick=()=>{if(media)window.open(media,'_blank');};
+  box.append(item);
+ }
+ const add=document.createElement('div');add.className='story';add.innerHTML='<div class="story-ring"><img src="https://placehold.co/100x100/241c2c/e8bd76?text=%2B"></div>استوری من +';
+ add.onclick=()=>document.getElementById('storyFile').click();box.prepend(add);
+}
+async function loadPoints(){
+ const {data,error}=await db.rpc('get_my_points');
+ document.getElementById('pointsResult').textContent=error?'امتیازها فعلاً بارگذاری نشد.':JSON.stringify(data);
+ const {data:leaders}=await db.rpc('get_leaderboard',{_limit:10});
+ const box=document.getElementById('leaderboard');box.innerHTML='';
+ if(leaders)leaders.forEach((r,i)=>{
+  const p=document.createElement('p');p.textContent=(i+1)+'. '+r.user_id+' — '+r.points+' امتیاز';box.append(p);
+ });
+}
+function showPage(page){
+ activePage=page;
+ const pages=['home','games','romance','rewards','profile','messages','story','memory','fun','adult'];
+ pages.forEach(p=>document.getElementById(p+'Page').classList.toggle('hidden',p!==page));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ const index={home:0,games:1,romance:2,rewards:3,profile:4,adult:5}[page];
+ if(index!==undefined)document.querySelectorAll('nav button')[index].classList.add('active');
+ if(page==='profile')loadProfile();
+ if(page==='rewards')loadPoints();
+}
+function enterAdult(){
+ if(!confirm('آیا تأیید می‌کنی که ۱۸ سال یا بیشتر داری و می‌خواهی وارد این بخش اختیاری شوی؟'))return;
+ sessionStorage.setItem('lq_adult_access','yes');
+ document.getElementById('adultGate').classList.add('hidden');
+ document.getElementById('adultContent').classList.remove('hidden');
+}
+function exitAdult(){
+ sessionStorage.removeItem('lq_adult_access');
+ document.getElementById('adultContent').classList.add('hidden');
+ document.getElementById('adultGate').classList.remove('hidden');
+ showPage('home');
+}
+async function startApp(user){
+ currentUser=user;
+ showApp(true);
+ await loadProfile();
+ await loadFeed();
+ await loadStories();
+}
+db.auth.onAuthStateChange((event,session)=>{
+ if(session?.user)startApp(session.user);
+ else{currentUser=null;showApp(false);}
+});
+(async()=>{
+ const {data:{session}}=await db.auth.getSession();
+ if(session?.user)await startApp(session.user);
+})();
+</script>
+</body>
+</html>
